@@ -22,16 +22,17 @@ export default function Dashboard() {
   // Load min/max date range when state changes
   useEffect(() => {
     if (!selectedState) return;
-    const range = getStateDateRange(selectedState);
-    if (range) {
-      setMinDate(range.min);
+    getStateDateRange(selectedState)
+    .then((range)=>{ 
+       setMinDate(range.min);
       setMaxDate(range.max);
      // setDateOptions(range.dates);
-      const dates = generateDateList(range.min, range.max);
-      setDateOptions(dates);
+     // const dates = generateDateList(range.min, range.max);
+      setDateOptions(range.dates);
       setFrom(range.min);
       setTo(range.max);
-    }
+    });
+    
   }, [selectedState]);
 
   // Initial dashboard load
@@ -39,18 +40,6 @@ export default function Dashboard() {
     if (!selectedState) return;
     getDashboard(selectedState, from, to).then((dd) => setDashboard(dd));
   }, [selectedState, from, to]);
-
-  // Generate date array
-  function generateDateList(min, max) {
-    const start = new Date(min);
-    const end = new Date(max);
-    const dates = [];
-    while (start <= end) {
-      dates.push(start.toISOString().split("T")[0]);
-      start.setDate(start.getDate() + 1);
-    }
-    return dates;
-  }
 
   return (
     <div style={{ padding: 20 }}>
@@ -69,22 +58,20 @@ export default function Dashboard() {
 
         {/* From Date Dropdown */}
         <select value={from} onChange={(e) => setFrom(e.target.value)}>
-          {dateOptions.map((d) => (
-            <option key={d} value={d}>
-              {d}
+         {dateOptions.map((s) => (
+            <option key={s} value={s}>
+              {s}
             </option>
           ))}
         </select>
 
         {/* To Date Dropdown */}
         <select value={to} onChange={(e) => setTo(e.target.value)}>
-          {dateOptions
-            .filter((d) => d >= from)
-            .map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
+          {dateOptions.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
         </select>
       </div>
 
